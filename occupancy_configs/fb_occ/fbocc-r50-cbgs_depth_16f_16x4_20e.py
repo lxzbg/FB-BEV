@@ -251,9 +251,11 @@ model = dict(
 
 # Data
 dataset_type = 'NuScenesDataset'
-data_root = 'data/nuscenes/'
+data_root = '/home/liuxu/proj/FB-BEV/data/nuscenes/'
+# data_root = 'data/nuscenes/'
 file_client_args = dict(backend='disk')
-occupancy_path = '/mount/data/occupancy_cvpr2023/gts'
+occupancy_path = '/home/liuxu/proj/FB-BEV/data/nuscenes/gts'
+# occupancy_path = '/mount/data/occupancy_cvpr2023/gts'
 
 
 train_pipeline = [

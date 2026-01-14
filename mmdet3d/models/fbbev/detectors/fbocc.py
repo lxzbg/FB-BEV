@@ -484,9 +484,12 @@ class FBOCC(CenterPoint):
                     'num of augmentations ({}) != num of image meta ({})'.format(
                         len(img_inputs), len(img_metas)))
 
-            if num_augs==1 and not img_metas[0][0].get('tta_config', dict(dist_tta=False))['dist_tta']:
-                return self.simple_test(points[0], img_metas[0], img_inputs[0],
-                                    **kwargs)
+            # if num_augs==1 and not img_metas[0][0].get('tta_config', dict(dist_tta=False))['dist_tta']:
+            if num_augs==1 and not img_metas[0].data[0][0].get('tta_config', dict(dist_tta=False))['dist_tta']:
+                # return self.simple_test(points[0], img_metas[0], img_inputs[0],
+                #                     **kwargs)
+                return self.simple_test(points[0], img_metas[0].data[0], img_inputs[0],
+                    **kwargs)
             else:
                 return self.aug_test(points, img_metas, img_inputs, **kwargs)
         
@@ -565,8 +568,23 @@ class FBOCC(CenterPoint):
                     # masked_pred_occupancy = pred_occupancy[mask_camera].cpu().numpy()
                     save_pred_occupancy = pred_occupancy.argmax(-1).cpu().numpy()
                     save_path = os.path.join(self.occupancy_save_path, 'occupancy_pred', f'{sample_token}.npz')
-                    np.savez_compressed(save_path, save_pred_occupancy.astype(np.uint8)) 
+                    # np.savez_compressed(save_path, save_pred_occupancy.astype(np.uint8)) 
+                    
+                    # points：.data解包 DataContainer, 两层list，得到 torch.Tensor，最后 .cpu().numpy()
+                    save_points = points.data[0][0].cpu().numpy()
 
+                    # img 是list
+                    frame = img[0].cpu().numpy()  # [B, num_cam, C, H, W] (1, 6, 3, 256, 704)
+                    frame = frame[0]  # [num_cam, C, H, W]
+                    # transpose C,H,W -> H,W,C
+                    save_img = frame.transpose(0, 2, 3, 1)  # [num_cam, H, W, C]
+
+                    np.savez_compressed(
+                        save_path,
+                        pred_occupancy=save_pred_occupancy,
+                        points=save_points,
+                        img=save_img)
+                    
             pred_occupancy_category= pred_occupancy_category.cpu().numpy()
 
         else:
